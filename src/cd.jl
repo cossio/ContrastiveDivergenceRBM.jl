@@ -32,6 +32,11 @@ function cd!(
 )
     @assert size(data) == (size(rbm.visible)..., size(data)[end])
 
+    regularization = CompositeRegularizer(
+        L2FieldsRegularizer(l2_fields), L1WeightsRegularizer(l1_weights),
+        L2WeightsRegularizer(l2_weights), L2L1WeightsRegularizer(l2l1_weights),
+    )
+
     # gauge constraints
     zerosum && zerosum!(rbm)
     rescale && rescale_weights!(rbm)
@@ -45,8 +50,9 @@ function cd!(
         ∂m = ∂free_energy(rbm, vm)
         ∂ = ∂d - ∂m
 
-        # weight decay
-        ∂regularize!(∂, rbm; l2_fields, l1_weights, l2_weights, l2l1_weights, zerosum)
+        # regularization, and projection of the gradient onto the zerosum gauge
+        ∂regularize!(∂, rbm, regularization)
+        zerosum && zerosum!(∂, rbm)
 
         # feed gradient to Optimiser rule
         gs = (; visible = ∂.visible, hidden = ∂.hidden, w = ∂.w)

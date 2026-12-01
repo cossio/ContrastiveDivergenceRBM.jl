@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ## Unreleased
 
+- Require RestrictedBoltzmannMachines v8 (dropped compatibility with earlier versions).
+  - Minibatches are now generated internally, since v8 removed `infinite_minibatches`
+    (same behavior: a fresh permutation per epoch if `shuffle = true`, incomplete last batches dropped).
+  - Regularization uses the regularizer objects of v8 (`L2FieldsRegularizer`, etc.); the
+    `cd!` keywords `l2_fields`, `l1_weights`, `l2_weights` and `l2l1_weights` are unchanged.
+
 ## v2.0.0
 
 - `callback` now receives the gradient as an argument `∂`.
